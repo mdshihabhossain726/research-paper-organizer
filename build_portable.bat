@@ -21,7 +21,7 @@ if errorlevel 1 goto failed
 if errorlevel 1 goto failed
 
 REM Build as a folder-based portable app. PyInstaller's PyQt6 hooks collect Qt WebEngine files.
-%PYTHON% -m PyInstaller --noconfirm --clean --windowed --onedir --name ResearchPaperOrganizer --collect-all PyQt6.QtWebEngineCore --collect-all PyQt6.QtWebEngineWidgets app.py
+%PYTHON% -m PyInstaller --noconfirm --clean --windowed --onedir --name ResearchPaperOrganizer --collect-all PyQt6.QtWebEngineCore --collect-all PyQt6.QtWebEngineWidgets --collect-all docx --hidden-import PyQt6.QtSvg --paths member1_core_data --paths member2_visuals --paths member3_shortcodes_preview_editor --paths member4_leader_app_ui --paths member5_citations_export main.py
 if errorlevel 1 goto failed
 
 echo.
