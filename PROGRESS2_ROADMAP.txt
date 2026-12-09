@@ -1,10 +1,10 @@
-# Part 2 Roadmap — Research Paper Organizer
+# Part 2 - Research Paper Organizer (COMPLETED)
 
-Features planned for the second progress/final version:
-1. Automatic keyword extraction from research notes.
-2. Image insertion into notes.
-3. APA citation generation and citation metadata management.
-4. Export notes to PDF and DOCX.
-5. Testing, bug fixes, UI polish, report, and final demo.
+1. [x] Automatic keyword extraction from research notes (keywords.py) + keyword search.
+2. [x] Image insertion into notes: button, drag & drop, clipboard paste (images.py).
+3. [x] APA 7 citation generation and citation metadata management (citations.py, citation_dialog.py).
+4. [x] Export notes to PDF and DOCX (exporter.py).
+5. [x] Smart editor: '/' suggestions + Tab, formatting toolbar, Ctrl+B/I/K, list auto-continue (editor_assist.py).
+6. [x] Testing (unit + end-to-end tests in tests/), UI polish, project documentation (README.md, docs/USER_GUIDE.md).
 
 LaTeX document generation and BibTeX citation output are intentionally excluded.
