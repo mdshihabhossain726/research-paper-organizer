@@ -1,11 +1,12 @@
-# PyInstaller spec for Research Paper Organizer (Part 1).
+# PyInstaller spec for Research Paper Organizer .
 # Build with: python -m PyInstaller --noconfirm --clean ResearchPaperOrganizer.spec
 # PyQt6 WebEngine resources are collected explicitly for reliable Windows builds.
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 datas = []
 binaries = []
-hiddenimports = []
+hiddenimports = ["docx", "lxml.etree", "PyQt6.QtSvg"]
+datas += collect_data_files("docx")   # python-docx default templates
 for package in ("PyQt6.QtWebEngineCore", "PyQt6.QtWebEngineWidgets"):
     package_datas, package_binaries, package_hiddenimports = collect_all(package)
     datas += package_datas
@@ -13,8 +14,9 @@ for package in ("PyQt6.QtWebEngineCore", "PyQt6.QtWebEngineWidgets"):
     hiddenimports += package_hiddenimports
 
 a = Analysis(
-    ["app.py"],
-    pathex=[],
+    ["main.py"],
+    pathex=["member1_core_data", "member2_visuals", "member3_shortcodes_preview_editor",
+            "member4_leader_app_ui", "member5_citations_export"],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
