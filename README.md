@@ -118,11 +118,11 @@ The code is divided into five folders, one per team member. `main.py` (start the
 
 | Folder | Member | Part | Files | Python lines |
 |---|---|---|---|---|
-| `member1_core_data/` | Member 1 | Core Data & Text Tools: Database, Images, Keywords, Math formatter | `database.py`, `images.py`, `keywords.py`, `mathfmt.py` | ~822 |
-| `member2_visuals/` | Member 2 | Visuals: Charts, Plots, Geometry shapes (SVG) + App theme | `diagrams.py`, `geometry.py`, `theme.py` | ~950 |
-| `member3_shortcodes_preview_editor/` | Member 3 | Shortcode engine, Live Preview, Smart Editor | `shortcodes.py`, `preview.py`, `editor_assist.py` | ~948 |
-| `member4_leader_app_ui/` | Member 4 (Team Leader) | Main App, UI, Integration, Docs | `app.py`, `ui_builder.py`, `citation_dialog.py` | ~983 |
-| `member5_citations_export/` | Member 5 | APA Citations + PDF/DOCX Export | `citations.py`, `exporter.py` | ~1006 |
+| `member1_core_data/` | Srabone | Core Data & Text Tools: Database, Images, Keywords, Math formatter | `database.py`, `images.py`, `keywords.py`, `mathfmt.py` | ~822 |
+| `member2_visuals/` | Tanim | Visuals: Charts, Plots, Geometry shapes (SVG) + App theme | `diagrams.py`, `geometry.py`, `theme.py` | ~950 |
+| `member3_shortcodes_preview_editor/` | Solaiman | Shortcode engine, Live Preview, Smart Editor | `shortcodes.py`, `preview.py`, `editor_assist.py` | ~948 |
+| `member4_leader_app_ui/` | Shihab (Team Leader) | Main App, UI, Integration, Docs | `app.py`, `ui_builder.py`, `citation_dialog.py` | ~983 |
+| `member5_citations_export/` | Samir | APA Citations + PDF/DOCX Export | `citations.py`, `exporter.py` | ~1006 |
 
 Every folder has a `MEMBER_TASK.md` that explains the part, its main functions and the viva questions. Tests of each member are inside that member's `tests/` folder (`python run_tests.py 2` runs only Member 2's tests).
 
