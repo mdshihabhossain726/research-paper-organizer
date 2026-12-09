@@ -18,7 +18,7 @@ A Python desktop app for managing research notes, with SQLite storage, Markdown 
 
 **Tech:** Python · PyQt6 · SQLite · Markdown
 
-> This is Part 1 of an academic project. Features planned for Part 2 are listed in the repository roadmap.
+> An academic software project: Markdown notes with live preview, automatic keywords, images, APA 7 citations and PDF/DOCX export.
 
 ## Currently Learning
 
