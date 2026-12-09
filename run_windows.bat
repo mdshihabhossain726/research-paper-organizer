@@ -12,5 +12,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-.venv\Scripts\python.exe app.py
+.venv\Scripts\python.exe main.py
 if errorlevel 1 pause
