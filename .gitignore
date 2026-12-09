@@ -11,6 +11,13 @@ venv/
 *.sqlite
 *.sqlite3
 
+# Notes' images (user data)
+images/
+
+# Exported files
+*.pdf
+*.docx
+
 # PyInstaller/build output
 build/
 dist/
