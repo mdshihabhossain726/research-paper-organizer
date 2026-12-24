@@ -1,6 +1,6 @@
 """Start the Research Paper Organizer:  python main.py
 
-The code is split into five member folders (see README.md). This launcher puts them all on the
+The code is split into five member folders. This launcher puts them all on the
 import path so the modules can import each other, then starts the app.
 """
 import glob
