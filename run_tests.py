@@ -18,7 +18,7 @@ folders = sorted(glob.glob(os.path.join(ROOT, "member*")))
 for folder in folders:
     sys.path.insert(0, folder)
 
-import PyQt6.QtWebEngineWidgets  # noqa: E402,F401  (must be imported before any QApplication exists)
+import PyQt6.QtWebEngineWidgets  # noqa: E402,F401  # (must be imported before any QApplication exists)
 
 wanted = set(sys.argv[1:])
 suite = unittest.TestSuite()
