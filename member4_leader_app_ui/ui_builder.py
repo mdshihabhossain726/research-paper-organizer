@@ -103,6 +103,23 @@ class UIBuilderMixin:
         self.btn_delete_note.clicked.connect(self.delete_current_note)
         layout.addWidget(self.btn_delete_note)
 
+        if self.user:
+            layout.addSpacing(4)
+            line = QFrame()
+            line.setFrameShape(QFrame.Shape.HLine)
+            line.setStyleSheet("color: #e5e7eb; background: #e5e7eb; max-height: 1px; border: none;")
+            layout.addWidget(line)
+            who = QLabel(f"👤  {self.user['display_name']}")
+            who.setObjectName("userName")
+            who.setToolTip(f"Signed in as {self.user['username']}")
+            layout.addWidget(who)
+            row = QHBoxLayout()
+            self.btn_password = self._tool_button("Password", "Change your password", self.change_password)
+            self.btn_logout = self._tool_button("Log out", "Sign out and return to the login window", self.log_out)
+            row.addWidget(self.btn_password)
+            row.addWidget(self.btn_logout)
+            layout.addLayout(row)
+
         return card
 
     def _build_format_toolbar(self):
