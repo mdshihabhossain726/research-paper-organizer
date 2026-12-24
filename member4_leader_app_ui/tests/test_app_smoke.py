@@ -36,6 +36,21 @@ class AppFlowTests(unittest.TestCase):
         os.chdir(self.cwd)
         self.tmp.cleanup()
 
+    def test_logged_in_window_shows_only_own_notes(self):
+        from auth import AuthManager
+        auth = AuthManager(self.w.db)
+        alice = auth.register("alice_t", "secret1", "secret1", "Alice")
+        bob = auth.register("bob_t", "secret2", "secret2", "Bob")
+        self.w.db.add_note("Alice private", "x", "", alice["id"])
+        self.w.db.add_note("Bob private", "x", "", bob["id"])
+        window = app_module.ResearchApp(alice)
+        titles = [window.notes_list.item(i).text() for i in range(window.notes_list.count())]
+        self.assertIn("Alice private", titles)
+        self.assertNotIn("Bob private", titles)
+        self.assertIn("Alice", window.windowTitle())
+        window.log_out()
+        self.assertTrue(window.logged_out)
+
     def test_preview_scrolls_to_cursor_line(self):
         from PyQt6.QtCore import QEventLoop, QTimer
         from PyQt6.QtGui import QTextCursor
