@@ -1,5 +1,13 @@
 # User Guide — Research Paper Organizer
 
+## 0. Login and accounts
+
+* First start: the window **Create account** opens. Choose a user name (3-20 letters, numbers, `_` or `.`) and a password (at least 6 characters; the bar shows how strong it is). Notes you made before the login system moved into this first account.
+* Next starts: **Sign in** opens. Tick *Remember my user name* to skip typing it.
+* Every account sees only its own notes. Use **Log out** (bottom of the left panel) to switch user, **Password** to change your password.
+* Passwords are never saved as text, only as a salted PBKDF2-SHA256 hash. After 5 wrong passwords the account waits 30 seconds.
+* Forgot the password? There is no recovery e-mail (the app is offline). Create a new account; old notes stay in `research_notes.db`.
+
 ## 1. Notes
 | Action | How |
 |---|---|

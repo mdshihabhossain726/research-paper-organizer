@@ -1,0 +1,9 @@
+{
+    "extraPaths": [
+        "member1_core_data",
+        "member2_visuals",
+        "member3_shortcodes_preview_editor",
+        "member4_leader_app_ui",
+        "member5_citations_export"
+    ]
+}

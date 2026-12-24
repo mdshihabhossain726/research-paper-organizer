@@ -26,7 +26,7 @@ Tumi *academic* part banaccho: APA 7 reference format ar citation database, ar n
 
 ## Onno member-er sathe connection
 
-Member 4-er `citation_dialog.py` tomar `citations.py` use kore. exporter.py: shortcodes.py + preview.py (Member 3), images.py (Member 1). Citation test: database.py (Member 1).
+Member 2-er `citation_dialog.py` tomar `citations.py` use kore. exporter.py: shortcodes.py + preview.py (Member 3), images.py (Member 1). Citation test: database.py (Member 1).
 
 ## Chalano / test
 

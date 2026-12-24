@@ -1,16 +1,18 @@
-# Member 1 — Core Data & Text Tools: Database, Images, Keywords, Math formatter
+# Member 1 — Core Data & Security: Database, Login/Auth, Images, Keywords, Math formatter
 
-**Python lines (test shoho): ~822**
+**Python lines (test shoho): ~1114**
 
 Tumi project-er *foundation* banaccho: data kothay save hoy (SQLite), image kivabe import hoy, keyword kivabe auto-suggest hoy, ar `[math]` formula text-ke shundor math-e convert kora.
 
 ## Folder-er file
 
 - `database.py`
+- `auth.py`
 - `images.py`
 - `keywords.py`
 - `mathfmt.py`
 - `tests/test_database.py`
+- `tests/test_auth.py`
 - `tests/test_images.py`
 - `tests/test_keywords.py`
 - `tests/test_mathfmt.py`
@@ -19,7 +21,8 @@ Tumi project-er *foundation* banaccho: data kothay save hoy (SQLite), image kiva
 
 | File / part | Ki kore |
 |---|---|
-| `database.py` | `DatabaseManager`: notes table, add/update/get/delete/search. `keywords` column migration. Search-e `%` `_` escape. `get_data_directory()` = DB ar images kothay thakbe. |
+| `database.py` | `DatabaseManager`: notes table, add/update/get/delete/search. `keywords` + `user_id` column migration, `users` table, per-user notes (ekjoner note onno jon dekhe na). Search-e `%` `_` escape. `get_data_directory()` = DB ar images kothay thakbe. |
+| `auth.py` | **Login system-er backend**: `AuthManager` (register / authenticate / change_password), PBKDF2-SHA256 password hash + random salt, 5 bhul password-e 30 sec lock, validation. Password kokhono plain text-e save hoy na. |
 | `images.py` | `import_image()` (file copy + unique naam), `markdown_for_image()`, `resolve_image_path()`, `is_image_file()`. |
 | `keywords.py` | `extract_keywords()` — stop-word bad diye frequency + bigram diye keyword ber kore. `keywords_from_string/keywords_to_string`. |
 | `mathfmt.py` | Formula → HTML (`math_html`) ar plain unicode (`math_plain`, Word-er jonno). `^` power, `_` index, `sqrt()`, `a/b`, `sum_(i=1)^n`, Greek naam. Recursive parser (`_parse_seq/_parse_term/_parse_chain`). |
@@ -27,6 +30,7 @@ Tumi project-er *foundation* banaccho: data kothay save hoy (SQLite), image kiva
 ## Main function / class
 
 - `database.py`: `DatabaseManager`, `get_data_directory`
+- `auth.py`: `AuthError`, `hash_password`, `validate_username`, `validate_password`, `password_strength`, `AuthManager`
 - `images.py`: `is_image_file`, `import_image`, `markdown_for_image`, `resolve_image_path`
 - `keywords.py`: `extract_keywords`, `keywords_to_string`, `keywords_from_string`
 - `mathfmt.py`: `math_html`, `math_plain`
@@ -59,3 +63,5 @@ python run_tests.py        # shob test
 - Keyword extraction algorithm bujhao (tokenize → stop-word remove → count → bigram).
 - Search-e LIKE escape keno dorkar?
 - Formula parser kivabe `a/b` ke fraction banay? (recursive parsing)
+- Password keno hash kore rakhi? Salt ki? PBKDF2 keno? (rainbow table, brute force slow)
+- Wrong password ar unknown user-e ek-i message keno? (user enumeration atkano)

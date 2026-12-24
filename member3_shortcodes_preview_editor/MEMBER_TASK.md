@@ -1,6 +1,6 @@
-# Member 3 — Shortcode engine, Live Preview, Smart Editor
+# Member 3 — Shortcode engine, Live Preview, Smart Editor + App theme
 
-**Python lines (test shoho): ~948**
+**Python lines (test shoho): ~1087**
 
 Tumi *notun syntax-er brain* banaccho: `[note]`, `[tip]`, `[compare]`, `[toc]`… text theke HTML, live preview (scroll sync shoho), ar VS Code-er moto `/` + Tab suggestion editor.
 
@@ -9,6 +9,7 @@ Tumi *notun syntax-er brain* banaccho: `[note]`, `[tip]`, `[compare]`, `[toc]`�
 - `shortcodes.py`
 - `preview.py`
 - `editor_assist.py`
+- `theme.py`
 - `tests/test_shortcodes.py`
 - `tests/test_preview.py`
 - `tests/test_editor_assist.py`
@@ -19,6 +20,7 @@ Tumi *notun syntax-er brain* banaccho: `[note]`, `[tip]`, `[compare]`, `[toc]`�
 |---|---|
 | `shortcodes.py` | `render(text, target)`: code protect → block shortcode regex → placeholder → markdown → placeholder replace. Boxes, compare, toc, pagebreak, highlight, sup/sub, date, `[m]`. `add_line_marks()` = scroll-sync marker. |
 | `preview.py` | `PREVIEW_CSS`, `render_markdown_html()`, `PreviewMixin` (QtWebEngine-e HTML dekhano, `sync_scroll_with_cursor`). |
+| `theme.py` | `APP_QSS` — pura app-er stylesheet (button, input, combo, menu, scrollbar, dialog). |
 | `editor_assist.py` | `MarkdownEditor`: `/` popup completer, Tab insert, `SNIPPETS` (`§` = cursor jaygay), `WRAPPERS`, list auto-continue, image drag&drop/paste. |
 
 ## Main function / class
@@ -26,6 +28,7 @@ Tumi *notun syntax-er brain* banaccho: `[note]`, `[tip]`, `[compare]`, `[toc]`�
 - `shortcodes.py`: `esc`, `today_text`, `add_line_marks`, `render`
 - `preview.py`: `render_markdown_html`, `PreviewMixin`
 - `editor_assist.py`: `MarkdownEditor`
+- `theme.py`: 
 
 ## Onno member-er sathe connection
 

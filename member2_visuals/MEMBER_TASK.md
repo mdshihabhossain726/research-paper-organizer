@@ -1,14 +1,14 @@
-# Member 2 — Visuals: Charts, Plots, Geometry shapes (SVG) + App theme
+# Member 2 — Visuals: Charts, Plots, Geometry shapes (SVG) + Citation window
 
-**Python lines (test shoho): ~950**
+**Python lines (test shoho): ~1077**
 
-Tumi app-er *visual* part banaccho: `[graph]`, `[plot]`, `[circle]`, `[angle]`, `[triangle]`, `[shape]` — shob SVG chobi python code diye ankha hoy (kono library lage na) — ar pura app-er stylesheet (theme).
+Tumi app-er *visual* part banaccho: `[graph]`, `[plot]`, `[circle]`, `[angle]`, `[triangle]`, `[shape]` — shob SVG chobi python code diye ankha hoy (kono library lage na) — ar citation window (form + live APA preview).
 
 ## Folder-er file
 
 - `diagrams.py`
 - `geometry.py`
-- `theme.py`
+- `citation_dialog.py`
 - `tests/test_diagrams.py`
 
 ## Ki ki kaj kore
@@ -19,17 +19,17 @@ Tumi app-er *visual* part banaccho: `[graph]`, `[plot]`, `[circle]`, `[angle]`, 
 | `diagrams.py — graph` | `graph()` bar/line/pie/scatter, multi-series, trend line. |
 | `diagrams.py — plot` | `plot()` function graph. `compile_formula()` = *safe* evaluator (AST whitelist, `eval` use hoy na). |
 | `geometry.py` | `circle()`, `angle()`, `triangle()` (SSS ar SAS), `shape()` (rectangle/square/ellipse/polygon). |
-| `theme.py` | `APP_QSS` — pura app-er stylesheet (button, input, combo, menu, scrollbar, dialog). |
+| `citation_dialog.py` | `CitationDialog`: scrollable form, live APA 7 preview, Save/Delete/Insert in-text citation button. Member 5-er `citations.py` use kore. |
 
 ## Main function / class
 
 - `diagrams.py`: `DiagramError`, `esc`, `fmt`, `parse_options`, `nice_ticks`, `graph`, `compile_formula`, `plot`
 - `geometry.py`: `circle`, `angle`, `triangle`, `shape`
-- `theme.py`: 
+- `citation_dialog.py`: `CitationDialog`
 
 ## Onno member-er sathe connection
 
-geometry.py, diagrams.py-er helper use kore. Member 3-er shortcode engine tomar function call kore, Member 4 `theme.APP_QSS` load kore.
+geometry.py, diagrams.py-er helper use kore. Member 3-er shortcode engine tomar function call kore, citation_dialog Member 5-er `citations.py` use kore, Member 4 (`app.py`) dialog-ta kholay.
 
 ## Chalano / test
 
