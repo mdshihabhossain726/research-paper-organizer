@@ -21,12 +21,13 @@ import tempfile
 import time
 
 from PyQt6.QtWidgets import (
-    QApplication, QMainWindow, QListWidgetItem, QMessageBox, QFileDialog,
+    QApplication, QFileDialog, QInputDialog, QLineEdit, QListWidgetItem, QMainWindow, QMessageBox,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
 
 from theme import APP_QSS
+from auth import AuthError, AuthManager
 from database import DatabaseManager, get_data_directory
 from ui_builder import UIBuilderMixin
 from preview import PreviewMixin
@@ -34,21 +35,27 @@ from keywords import extract_keywords, keywords_from_string, keywords_to_string
 from images import import_image, markdown_for_image, IMAGE_FILTER
 from citations import CitationManager
 from citation_dialog import CitationDialog
+from login_dialog import LoginDialog
 import exporter
 
 
 class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
-    def __init__(self):
+    def __init__(self, user=None):
+        """user = dict from the login window; None = no login (every note visible, used by tests)."""
         super().__init__()
         self.app_dir = get_data_directory()
         os.chdir(self.app_dir)
         self.db = DatabaseManager(os.path.join(self.app_dir, "research_notes.db"))
+        self.auth = AuthManager(self.db)
         self.citation_manager = CitationManager(self.db)
+        self.user = user
+        self.user_id = user["id"] if user else None
+        self.logged_out = False
         self.current_note_id = None
         self._references_md = ""
         self._dirty = False
 
-        self.setWindowTitle("Research Paper Organizer")
+        self.setWindowTitle("Research Paper Organizer" + (f" — {user['display_name']}" if user else ""))
         self.resize(1360, 800)
         self.setMinimumSize(1100, 640)
 
@@ -100,11 +107,37 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
         else:
             event.ignore()
 
+    # --- ACCOUNT ---
+
+    def log_out(self):
+        """Close this window; main() then shows the login window again."""
+        if not self._confirm_discard():
+            return
+        self._dirty = False
+        self.logged_out = True
+        self.close()
+
+    def change_password(self):
+        if not self.user:
+            return
+        values = []
+        for prompt in ("Current password", "New password (min 6 characters)", "Repeat the new password"):
+            text, ok = QInputDialog.getText(self, "Change password", prompt, QLineEdit.EchoMode.Password)
+            if not ok:
+                return
+            values.append(text)
+        try:
+            self.auth.change_password(self.user_id, values[0], values[1], values[2])
+        except AuthError as error:
+            QMessageBox.warning(self, "Change password", str(error))
+            return
+        self.statusBar().showMessage("Password changed", 4000)
+
     # --- NOTES: new / save / open / delete / search ---
 
     def load_notes_list(self, _search_text=None):
         self.notes_list.clear()
-        notes = self.db.get_all_notes(self.search_input.text())
+        notes = self.db.get_all_notes(self.search_input.text(), self.user_id)
         for note_id, title in notes:
             item = QListWidgetItem(title or "Untitled")
             item.setData(Qt.ItemDataRole.UserRole, note_id)
@@ -133,10 +166,10 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
 
         try:
             if self.current_note_id is None:
-                self.current_note_id = self.db.add_note(title, content, keywords)
+                self.current_note_id = self.db.add_note(title, content, keywords, self.user_id)
                 message = "Note created"
             else:
-                self.db.update_note(self.current_note_id, title, content, keywords)
+                self.db.update_note(self.current_note_id, title, content, keywords, self.user_id)
                 message = "Note updated"
 
             self.keywords_input.blockSignals(True)
@@ -158,7 +191,7 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
             self.load_notes_list()  # restore highlight to the open note
             return
 
-        note = self.db.get_note(note_id)
+        note = self.db.get_note(note_id, self.user_id)
         if note:
             self.current_note_id = note_id
             self.title_input.setText(note[0])
@@ -180,7 +213,7 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
         )
 
         if confirm == QMessageBox.StandardButton.Yes:
-            self.db.delete_note(self.current_note_id)
+            self.db.delete_note(self.current_note_id, self.user_id)
             self._reset_editor()
             self.load_notes_list()
             self.statusBar().showMessage("Note deleted", 3000)
@@ -323,9 +356,22 @@ def main():
     app.setStyle("Fusion")
     app.setFont(QFont("Segoe UI", 10))
     app.setStyleSheet(APP_QSS)
-    window = ResearchApp()
-    window.show()
-    sys.exit(app.exec())
+
+    db = DatabaseManager(os.path.join(get_data_directory(), "research_notes.db"))
+    auth = AuthManager(db)
+    while True:                                   # login -> work -> log out -> login ...
+        dialog = LoginDialog(auth)
+        if not dialog.exec():
+            break
+        user = dialog.user
+        if auth.user_count() == 1:                # first account adopts the old notes
+            db.claim_unowned_notes(user["id"])
+        window = ResearchApp(user)
+        window.show()
+        app.exec()
+        if not window.logged_out:
+            break
+    sys.exit(0)
 
 
 if __name__ == "__main__":
