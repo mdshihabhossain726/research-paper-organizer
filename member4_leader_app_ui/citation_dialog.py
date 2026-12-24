@@ -1,6 +1,7 @@
 """Citation manager dialog (PyQt6): add / edit / delete the references of one note,
 see the APA 7 result live, and insert an in-text citation into the editor."""
 import re
+from importlib import import_module
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
@@ -9,9 +10,18 @@ from PyQt6.QtWidgets import (
     QScrollArea, QWidget, QSizePolicy,
 )
 
-from citations import (
-    SOURCE_TYPES, SOURCE_LABELS, format_apa, format_in_text, validate, parse_authors,
-)
+# Resolve the sibling module dynamically to support both package imports and
+# running this module directly, without a statically unresolved relative import.
+if __package__:
+    _citations = import_module(".citations", package=__package__)
+else:
+    _citations = import_module("citations")
+SOURCE_TYPES = _citations.SOURCE_TYPES
+SOURCE_LABELS = _citations.SOURCE_LABELS
+format_apa = _citations.format_apa
+format_in_text = _citations.format_in_text
+validate = _citations.validate
+parse_authors = _citations.parse_authors
 
 # which optional fields each source type uses
 _FIELDS_BY_TYPE = {
@@ -119,7 +129,9 @@ class CitationDialog(QDialog):
         scroll.setWidget(form_host)
         form_host.setObjectName("formHost")
         scroll.setStyleSheet("QScrollArea { background: #ffffff; border: none; } QWidget#formHost { background: #ffffff; }")
-        scroll.viewport().setStyleSheet("background: #ffffff;")
+        viewport = scroll.viewport()
+        if viewport is not None:
+            viewport.setStyleSheet("background: #ffffff;")
         right.addWidget(scroll, 1)
 
         apa_box = QFrame()
@@ -185,7 +197,7 @@ class CitationDialog(QDialog):
         for key in ("container", "volume", "issue", "pages", "publisher", "doi", "url"):
             self.form.setRowVisible(self.edits[key], key in used)
         label = self.form.labelForField(self.edits["container"])
-        if label is not None:
+        if isinstance(label, QLabel):
             label.setText(_CONTAINER_LABEL.get(kind, "Container"))
         self._update_preview()
 
