@@ -5,7 +5,9 @@ decides WHERE the data lives (beside app.py, beside the .exe, or in
 %LOCALAPPDATA% as a fallback).
 
 Tables
-    notes     (id, title, content, keywords)
+    users     (id, username UNIQUE NOCASE, display_name, password_hash, salt, iterations,
+               failed_attempts, locked_until, created_at)      -> see auth.py
+    notes     (id, title, content, keywords, user_id)   user_id = owner (NULL = old note, no owner yet)
     citations (id, note_id -> notes.id ON DELETE CASCADE, source_type, authors(JSON),
                year, title, container, volume, issue, pages, publisher, doi, url)
 """
@@ -41,6 +43,22 @@ class DatabaseManager:
                     columns = [row[1] for row in conn.execute("PRAGMA table_info(notes)")]
                     if "keywords" not in columns:
                         conn.execute("ALTER TABLE notes ADD COLUMN keywords TEXT DEFAULT ''")
+                    # Migration: notes get an owner when the login system is used.
+                    if "user_id" not in columns:
+                        conn.execute("ALTER TABLE notes ADD COLUMN user_id INTEGER")
+                    conn.execute("""
+                        CREATE TABLE IF NOT EXISTS users (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                            display_name TEXT NOT NULL,
+                            password_hash TEXT NOT NULL,
+                            salt TEXT NOT NULL,
+                            iterations INTEGER NOT NULL,
+                            failed_attempts INTEGER NOT NULL DEFAULT 0,
+                            locked_until REAL NOT NULL DEFAULT 0,
+                            created_at TEXT NOT NULL
+                        )
+                    """)
 
                     conn.execute("""
                         CREATE TABLE IF NOT EXISTS citations (
@@ -65,67 +83,84 @@ class DatabaseManager:
             print(f"Database Error: {e}")
 
     # ---- notes ---------------------------------------------------------
-    def add_note(self, title, content, keywords=""):
+    # user_id=None means "no login": every note is visible (old behaviour, used by the tests).
+    def add_note(self, title, content, keywords="", user_id=None):
         conn = self.get_connection()
         try:
             with conn:
                 cursor = conn.execute(
-                    "INSERT INTO notes (title, content, keywords) VALUES (?, ?, ?)",
-                    (title, content, keywords),
+                    "INSERT INTO notes (title, content, keywords, user_id) VALUES (?, ?, ?, ?)",
+                    (title, content, keywords, user_id),
                 )
                 return cursor.lastrowid
         finally:
             conn.close()
 
-    def update_note(self, note_id, title, content, keywords=""):
+    def update_note(self, note_id, title, content, keywords="", user_id=None):
         conn = self.get_connection()
         try:
             with conn:
-                conn.execute(
-                    "UPDATE notes SET title = ?, content = ?, keywords = ? WHERE id = ?",
-                    (title, content, keywords, note_id),
-                )
+                sql, args = "UPDATE notes SET title = ?, content = ?, keywords = ? WHERE id = ?", [title, content, keywords, note_id]
+                if user_id is not None:
+                    sql, args = sql + " AND user_id = ?", args + [user_id]
+                conn.execute(sql, args)
         finally:
             conn.close()
 
-    def get_all_notes(self, search_text=""):
-        """Return [(id, title)] newest first. Search looks in title, content AND keywords."""
+    def get_all_notes(self, search_text="", user_id=None):
+        """Return [(id, title)] newest first. Search looks in title, content AND keywords.
+        With user_id only that user's notes are returned."""
         conn = self.get_connection()
         try:
             search_text = search_text.strip()
+            owner_sql, owner_args = ("", ())
+            if user_id is not None:
+                owner_sql, owner_args = (" AND user_id = ?", (user_id,))
             if search_text:
                 # Escape LIKE wildcards so a typed % or _ is searched literally.
                 escaped = search_text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 pattern = f"%{escaped}%"
                 rows = conn.execute(
                     "SELECT id, title FROM notes "
-                    "WHERE title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\' "
-                    "OR keywords LIKE ? ESCAPE '\\' ORDER BY id DESC",
-                    (pattern, pattern, pattern),
+                    "WHERE (title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\' "
+                    "OR keywords LIKE ? ESCAPE '\\')" + owner_sql + " ORDER BY id DESC",
+                    (pattern, pattern, pattern) + owner_args,
                 )
             else:
-                rows = conn.execute("SELECT id, title FROM notes ORDER BY id DESC")
+                rows = conn.execute("SELECT id, title FROM notes WHERE 1 = 1" + owner_sql + " ORDER BY id DESC", owner_args)
             return rows.fetchall()
         finally:
             conn.close()
 
-    def get_note(self, note_id):
-        """Return (title, content, keywords) or None."""
+    def get_note(self, note_id, user_id=None):
+        """Return (title, content, keywords) or None (also None if the note belongs to someone else)."""
         conn = self.get_connection()
         try:
-            return conn.execute(
-                "SELECT title, content, COALESCE(keywords, '') FROM notes WHERE id = ?",
-                (note_id,),
-            ).fetchone()
+            sql, args = "SELECT title, content, COALESCE(keywords, '') FROM notes WHERE id = ?", [note_id]
+            if user_id is not None:
+                sql, args = sql + " AND user_id = ?", args + [user_id]
+            return conn.execute(sql, args).fetchone()
         finally:
             conn.close()
 
-    def delete_note(self, note_id):
+    def claim_unowned_notes(self, user_id):
+        """Give notes made before the login system existed (no owner) to this user."""
+        conn = self.get_connection()
+        try:
+            with conn:
+                return conn.execute("UPDATE notes SET user_id = ? WHERE user_id IS NULL", (user_id,)).rowcount
+        finally:
+            conn.close()
+
+    def delete_note(self, note_id, user_id=None):
         """Delete a note; its citations are removed by ON DELETE CASCADE."""
         conn = self.get_connection()
         try:
             with conn:
-                conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+                sql, args = "DELETE FROM notes WHERE id = ?", [note_id]
+                if user_id is not None:
+                    sql, args = sql + " AND user_id = ?", args + [user_id]
+                conn.execute(sql, args)
         finally:
             conn.close()
 
