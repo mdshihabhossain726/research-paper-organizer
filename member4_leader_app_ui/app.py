@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
     QApplication, QFileDialog, QInputDialog, QLineEdit, QListWidgetItem, QMainWindow, QMessageBox,
 )
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont
+from PyQt6.QtGui import QCloseEvent, QFont
 
 from theme import APP_QSS
 from auth import AuthError, AuthManager
@@ -101,11 +101,13 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
         self.update_live_preview()
         self._set_dirty(False)
 
-    def closeEvent(self, event):
+    def closeEvent(self, a0: QCloseEvent | None) -> None:
+        if a0 is None:
+            return
         if self._confirm_discard():
-            event.accept()
+            a0.accept()
         else:
-            event.ignore()
+            a0.ignore()
 
     # --- ACCOUNT ---
 
@@ -131,7 +133,9 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
         except AuthError as error:
             QMessageBox.warning(self, "Change password", str(error))
             return
-        self.statusBar().showMessage("Password changed", 4000)
+        status_bar = self.statusBar()
+        if status_bar is not None:
+            status_bar.showMessage("Password changed", 4000)
 
     # --- NOTES: new / save / open / delete / search ---
 
@@ -177,7 +181,9 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
             self.keywords_input.blockSignals(False)
             self._set_dirty(False)
             self.load_notes_list()
-            self.statusBar().showMessage(f"{message} successfully", 3000)
+            status_bar = self.statusBar()
+            if status_bar is not None:
+                status_bar.showMessage(f"{message} successfully", 3000)
             return True
         except Exception as e:
             QMessageBox.critical(self, "Database Error", f"Failed to save note: {e}")
@@ -216,7 +222,9 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
             self.db.delete_note(self.current_note_id, self.user_id)
             self._reset_editor()
             self.load_notes_list()
-            self.statusBar().showMessage("Note deleted", 3000)
+            status_bar = self.statusBar()
+            if status_bar is not None:
+                status_bar.showMessage("Note deleted", 3000)
 
     def on_content_changed(self):
         self._set_dirty(True)
@@ -242,9 +250,11 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
         known = {k.lower() for k in merged}
         added = [k for k in suggestions if k.lower() not in known]
         self.keywords_input.setText(keywords_to_string(merged + added))
-        self.statusBar().showMessage(
-            f"{len(added)} keyword{'s' if len(added) != 1 else ''} added - edit the list if you like, "
-            "then save the note", 5000)
+        status_bar = self.statusBar()
+        if status_bar is not None:
+            status_bar.showMessage(
+                f"{len(added)} keyword{'s' if len(added) != 1 else ''} added - edit the list if you like, "
+                "then save the note", 5000)
 
     # --- IMAGES ---
 
@@ -261,7 +271,9 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
             cursor = self.editor.textCursor()
             prefix = "\n\n" if cursor.positionInBlock() > 0 else ""
             self._insert_text(prefix + "\n\n".join(inserted) + "\n\n")
-            self.statusBar().showMessage(f"{len(inserted)} image(s) inserted", 3000)
+            status_bar = self.statusBar()
+            if status_bar is not None:
+                status_bar.showMessage(f"{len(inserted)} image(s) inserted", 3000)
 
     def img_insert_image(self):
         paths, _ = QFileDialog.getOpenFileNames(self, "Insert image", "", IMAGE_FILTER)
@@ -341,7 +353,9 @@ class ResearchApp(UIBuilderMixin, PreviewMixin, QMainWindow):
             QMessageBox.critical(self, "Export failed", f"Could not export the note:\n{e}")
             return
         QApplication.restoreOverrideCursor()
-        self.statusBar().showMessage(f"Exported to {path}", 6000)
+        status_bar = self.statusBar()
+        if status_bar is not None:
+            status_bar.showMessage(f"Exported to {path}", 6000)
         QMessageBox.information(self, "Export complete", f"Saved:\n{path}")
 
     def exp_export_pdf(self):
@@ -364,6 +378,8 @@ def main():
         if not dialog.exec():
             break
         user = dialog.user
+        if user is None:
+            continue
         if auth.user_count() == 1:                # first account adopts the old notes
             db.claim_unowned_notes(user["id"])
         window = ResearchApp(user)
